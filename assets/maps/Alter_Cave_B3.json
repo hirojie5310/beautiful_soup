@@ -17,6 +17,7 @@
     "locations": ["Altar Cave B3"]
   },
   "encounter_rate": 0.1,
+  "encounter_required_event_flag": "altar_cave_b3_goblin_ambush_cleared",
   "padding": {
     "top": 10,
     "right": 10,

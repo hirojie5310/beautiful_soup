@@ -176,6 +176,15 @@ def print_party_debug_summary(
             print("-" * 40)
 
 
+def _inventory_rows(items: Mapping, prefix: str = "") -> Iterable[tuple[str, int]]:
+    # 魔法は Magic → LV1 → Fire → 個数のようにレベル別に格納される。
+    for name, value in items.items():
+        if isinstance(value, Mapping):
+            yield from _inventory_rows(value, f"{prefix}{name} ")
+        else:
+            yield f"{prefix}{name}", int(value)
+
+
 def print_inventory(
     save: dict,
     *,
@@ -200,9 +209,9 @@ def print_inventory(
 
         # qty=0 の除外（デフォルトは除外）
         rows = [
-            (name, int(qty))
-            for name, qty in items.items()
-            if show_zero or int(qty) != 0
+            (name, qty)
+            for name, qty in _inventory_rows(items)
+            if show_zero or qty != 0
         ]
 
         # 空カテゴリは飛ばす（必要ならここを消す）

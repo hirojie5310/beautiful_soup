@@ -72,6 +72,7 @@ import {
   buildEncounterSelection,
   getEncounterRateForStep,
   isMapSelectionCompatible,
+  normalizeMapDefinition,
   shouldTriggerEncounter,
 } from "../map_data.js";
 
@@ -2849,6 +2850,25 @@ test("buildEncounterSelection prefers map-linked location", () => {
     selected_location_group: "Altar Cave",
     selected_location: "Altar Cave B1",
   });
+});
+
+test("Alter Cave B3 enables random encounters only after winning the Goblin ambush", () => {
+  const map = normalizeMapDefinition(JSON.parse(
+    fs.readFileSync(new URL("../../assets/maps/Alter_Cave_B3.json", import.meta.url), "utf8"),
+  ));
+  const tile = { tile_x: 4, tile_y: 16 };
+  const ambush = findStandingEventTrigger(map, tile, { save: { event_flag: {} } });
+  assert.deepEqual(ambush.enemy_names, Array(4).fill("Goblin"));
+  const flag = ambush.set_event_flag;
+  assert.equal(flag, "altar_cave_b3_goblin_ambush_cleared");
+  for (const step of [0, 1, 5, 6, 100]) {
+    assert.equal(shouldTriggerEncounter(map, 0, step, tile), false);
+    assert.equal(shouldTriggerEncounter(map, 0, step, tile, { [flag]: false }), false);
+  }
+  const cleared = { [flag]: true };
+  assert.equal(findStandingEventTrigger(map, tile, { save: { event_flag: cleared } }), null);
+  assert.equal(shouldTriggerEncounter(map, 0.05, 1, tile, cleared), false);
+  assert.equal(shouldTriggerEncounter(map, 0.05, 6, tile, cleared), true);
 });
 
 test("getEncounterRateForStep reduces rate for first five steps", () => {

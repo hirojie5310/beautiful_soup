@@ -2,6 +2,7 @@ import {
   buildRenderRows,
   buildEncounterSelection,
   DEFAULT_MAP_ID,
+  getEncounterRateForStep,
   isMapSelectionCompatible,
   loadMapDefinition,
   shouldTriggerEncounter,
@@ -5349,6 +5350,7 @@ export async function mountScreen({ mountNode, store, navigate }) {
       Math.random(),
       asNumber(mapState?.steps_since_reset, 0),
       mapState,
+      readSavedEventFlags(store.getState().saveEnvelope),
     )) {
       mapStatus.textContent = "敵が現れた！ 戦闘へ移行します。";
       navigateToEncounter();
@@ -5661,9 +5663,11 @@ export async function mountScreen({ mountNode, store, navigate }) {
     } else if (postBattleTreasureResult?.opened) {
       mapStatus.textContent = treasureGainStatusText(postBattleTreasureResult);
     } else {
-      mapStatus.textContent = resumeFromSavedPosition
-        ? `戦闘前の位置から再開しました。エンカウント率 ${(mapDefinition.encounterRate * 100).toFixed(0)}%。`
-        : `方向ボタンかキーボード矢印キーで移動できます。エンカウント率 ${(mapDefinition.encounterRate * 100).toFixed(0)}%。`;
+      const rate = getEncounterRateForStep(mapDefinition, 0, readSavedEventFlags(store.getState().saveEnvelope));
+      const message = resumeFromSavedPosition
+        ? "戦闘前の位置から再開しました。"
+        : "方向ボタンかキーボード矢印キーで移動できます。";
+      mapStatus.textContent = `${message}エンカウント率 ${(rate * 100).toFixed(0)}%。`;
     }
 
     if (typeof ResizeObserver !== "undefined") {

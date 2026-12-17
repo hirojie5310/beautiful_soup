@@ -82,7 +82,8 @@ export function reviveContinueSaveParty(save) {
 
   party.forEach((member) => {
     if (!member || typeof member !== "object") return;
-    if (Number(member.hp ?? 0) > 0) return;
+    // 新規ゲームの未設定 HP は Python 側で最大 HP に初期化する。
+    if (member.hp == null || Number(member.hp) > 0) return;
     member.hp = 1;
     member.status_icons = withoutKoStatusIcons(member.status_icons);
     if (member.status_effects && typeof member.status_effects === "object" && !Array.isArray(member.status_effects)) {

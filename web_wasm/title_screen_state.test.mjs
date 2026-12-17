@@ -51,6 +51,15 @@ test("createNewGameSaveData builds FF3 new game defaults", () => {
   });
 });
 
+test("new game leaves all four HP values unset for runtime full HP calculation", () => {
+  const save = createNewGameSaveData();
+  assert.equal(reviveContinueSaveParty(save), 0);
+  assert.equal(save.party.length, 4);
+  for (const member of save.party) {
+    assert.equal(Object.hasOwn(member, "hp"), false);
+  }
+});
+
 test("reviveContinueSaveParty revives KO party members to 1 HP before continue", () => {
   const save = {
     party: [

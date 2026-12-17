@@ -2,11 +2,41 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
 
 from combat.runtime_state import RuntimeStateInvariantError
+
+
+@pytest.mark.parametrize("count", [2, 6])
+def test_altar_cave_b3_goblin_groups_only_after_ambush(monkeypatch, count):
+    from web_wasm import bootstrap_runtime as runtime
+
+    monkeypatch.setattr(runtime, "state", runtime.init_runtime_state())
+    monkeypatch.setattr(runtime, "engine", None)
+
+    def roll(low, high):
+        assert (low, high) == (2, 6)
+        return count
+
+    monkeypatch.setattr(runtime, "randint", roll)
+
+    def encounter(flags, forced=()):
+        save = dict(runtime.state.save, event_flag=flags)
+        payload = runtime.boot_engine_for_location_with_save_json(
+            "Altar Cave", "Altar Cave B3", json.dumps(save), 7, json.dumps(forced)
+        )
+        return [e["name"] for e in json.loads(payload)["session_status"]["enemies"]]
+
+    cleared = {"altar_cave_b3_goblin_ambush_cleared": True}
+    group = [f"Goblin {letter}" for letter in "ABCDEF"]
+    assert encounter({}) == ["Goblin"]
+    assert encounter({}, ["Goblin"] * 4) == group[:4]
+    assert encounter(cleared) == group[:count]
+    assert encounter(cleared, ["Goblin"] * 4) == group[:4]
+    assert encounter({}) == ["Goblin"]
 
 
 def test_bootstrap_python_file_is_syntax_valid() -> None:

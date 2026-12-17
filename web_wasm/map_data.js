@@ -256,6 +256,7 @@ export function normalizeMapDefinition(rawMap) {
     },
     locationRequirement: normalizeLocationRequirement(rawMap?.location_requirement),
     encounterRate: Math.min(1, Math.max(0, asNumber(rawMap?.encounter_rate, 0))),
+    encounterRequiredEventFlag: String(rawMap?.encounter_required_event_flag || ""),
     encounterAreas: normalizeEncounterAreas(rawMap?.encounter_areas),
     objects: Array.isArray(rawMap?.objects) ? rawMap.objects.map(normalizeObject) : [],
     tileset: {
@@ -315,7 +316,9 @@ export function buildEncounterSelection(mapDefinition, fallbackSelection = {}) {
   };
 }
 
-export function getEncounterRateForStep(mapDefinition, stepCountSinceReset = 0) {
+export function getEncounterRateForStep(mapDefinition, stepCountSinceReset = 0, eventFlags = {}) {
+  const requiredFlag = mapDefinition?.encounterRequiredEventFlag;
+  if (requiredFlag && !eventFlags?.[requiredFlag]) return 0;
   const baseRate = Math.min(1, Math.max(0, Number(mapDefinition?.encounterRate || 0)));
   const normalizedStepCount = Math.max(0, Number(stepCountSinceReset) || 0);
   if (normalizedStepCount >= 1 && normalizedStepCount <= 5) {
@@ -343,9 +346,10 @@ export function shouldTriggerEncounter(
   randomValue = Math.random(),
   stepCountSinceReset = 0,
   position = null,
+  eventFlags = {},
 ) {
   if (position && !isInEncounterArea(mapDefinition, position)) return false;
-  const rate = getEncounterRateForStep(mapDefinition, stepCountSinceReset);
+  const rate = getEncounterRateForStep(mapDefinition, stepCountSinceReset, eventFlags);
   return Number(randomValue) < rate;
 }
 

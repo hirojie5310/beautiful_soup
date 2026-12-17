@@ -6,7 +6,7 @@ from combat.magic_menu import allowed_spell_names_for_job
 from combat.wasm_api import WasmBattleEngine, build_session_status_snapshot
 from combat.runtime_state import init_runtime_state
 from combat.usecases import build_battle_session
-from random import Random
+from random import Random, randint
 from assets.data.data_loader import (
     ensure_save_schema_version,
     load_explicit_groups,
@@ -470,6 +470,13 @@ def boot_engine_for_location(location_group, location, seed=7, enemy_names_json=
         entry = location_to_entry.get(selected_location)
         if entry is None:
             enemy_names = sorted(state.monsters.keys())[:3]
+        elif (
+            selected_location == "Altar Cave B3"
+            and entry.monster_names == ("Goblin",)
+            and state.save.get("event_flag", {}).get("altar_cave_b3_goblin_ambush_cleared")
+        ):
+            # Goblin は他マップの PlotBattles により通常はボス扱いで1体になる。
+            enemy_names = ["Goblin"] * randint(2, 6)
         else:
             enemy_names = pick_enemy_names(entry, state.monsters, k_min=2, k_max=6)
 

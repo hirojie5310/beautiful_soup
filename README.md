@@ -1,4 +1,56 @@
-# 開発環境
+# 基本操作（Windows・VS Code・PowerShell）
+
+**GitHub Pages と同じタイトル画面を開くには、Wasm 版を起動します。**
+VS Code の「ターミナル」→「新しいターミナル」で PowerShell を開き、次の 2 行を実行してください。保存先が異なる場合はパスを変更します。
+
+```powershell
+Set-Location D:\Python\beautiful_soup
+.\.venv\Scripts\python.exe wasm_app.py
+```
+
+`Wasm static server` と表示されたら、ターミナルを開いたまま [タイトル画面を開く](http://127.0.0.1:8000/web_wasm/#/title) をクリックします。ブラウザは自動では開きません。
+
+## 起動ファイルの選び方
+
+プロジェクト直下で、使いたい版のコマンドを **1 つだけ** 実行します。
+
+| 起動する版 | PowerShell のコマンド | 起動後の操作 |
+| --- | --- | --- |
+| Wasm 版 | `.\.venv\Scripts\python.exe wasm_app.py` | ブラウザで [タイトル画面](http://127.0.0.1:8000/web_wasm/#/title) を開く |
+| Flask 版 | `.\.venv\Scripts\python.exe flask_app.py` | ブラウザで [Flask 版](http://127.0.0.1:5000/) を開く（既定のポートは 5000） |
+| Pygame 版 | `.\.venv\Scripts\python.exe app_pygame.py` | 別ウィンドウで操作する |
+| コンソール版 | `.\.venv\Scripts\python.exe main.py` | ターミナルで場所の番号を入力し、Enter を押す |
+
+## 実行を停止する・ターミナルを強制終了する
+
+1. **通常の停止** — 起動に使ったターミナルをクリックし、文字の選択を解除して `Ctrl + C` を押します。`PS D:\…>` に戻れば停止完了です。ブラウザのタブを閉じてもサーバーは動き続けます。
+2. **応答がない場合** — VS Code のターミナル一覧で対象を確認し、そのターミナルのごみ箱アイコンをクリックします。実行中の処理も終了し、未保存の進行状況が失われることがあります。
+3. 再起動するときは、必要に応じて「ターミナル」→「新しいターミナル」を開き、上の起動コマンドをもう一度実行します。
+
+## ブラウザを再読み込みする
+
+先にブラウザのページ内をクリックしてください。VS Code 内蔵ブラウザでも、ターミナルやコード編集欄にフォーカスしたままキーを押さないようにします。
+
+| 操作 | Windows のショートカット | 使う場面 |
+| --- | --- | --- |
+| 再読み込み | `Ctrl + R` | サーバーの再起動後や、表示を更新したいとき |
+| 強制再読み込み | `Ctrl + F5` | 通常の再読み込みでも古い画面が残るとき。キャッシュを使わずに読み直す |
+
+**以前の「Location選択」が表示される場合** は、[タイトル画面](http://127.0.0.1:8000/web_wasm/#/title) を開き、`Ctrl + R` → 改善しなければ `Ctrl + F5` の順に試してください。URL の末尾を `#/title` に変えるだけでは、開いている古いページが読み直されないことがあります。
+
+## 初回の準備と Wasm 版の更新
+
+ZIP を展開した直後などで `.venv` がない場合は、Windows の Python ランチャー（`py`）が使える環境で、プロジェクト直下から `py -m venv .venv` を実行します。Flask 版・コンソール版・Pygame 版では `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` を実行し、Pygame 版ではさらに `.\.venv\Scripts\python.exe -m pip install pygame` を実行します。
+
+`web_wasm/python_bundle.zip` がない場合や、`combat/`、`assets/data/`、`schemas/`、`system/`、`utils/` の対象ファイルまたは `requirements.txt` を変更した場合は、Wasm 版の起動前に次を実行します。
+
+```powershell
+.\.venv\Scripts\python.exe scripts\build_wasm_bundle.py
+```
+
+`web_wasm/` の HTML・JavaScript だけを変更した場合は、再ビルドせずブラウザを再読み込みします。
+
+## 開発環境（macOS・Linux）
 
 このリポジトリの Python 実行環境は `.venv/` です。
 
@@ -15,19 +67,6 @@
 ```
 
 AI エージェントや自動化作業向けの共通ルールは `AGENTS.md` に記載しています。
-
-## Wasm (Web Assembly) 版のビルド方法
-    "combat",
-    "assets/data",
-    "system",
-    "utils",
-フォルダ内のファイルは scripts/build_wasm_bundle.py によりZIP圧縮するため、変更があればターミナルに以下のコマンドを入力
-(base) PS D:\Python\beautiful_soup> cd scripts
-(base) PS D:\Python\beautiful_soup\scripts> python build_wasm_bundle.py
-Wrote Wasm bundle: D:\Python\beautiful_soup\web_wasm\python_bundle.zip
-(base) PS D:\Python\beautiful_soup\scripts> cd ..    
-(base) PS D:\Python\beautiful_soup> python wasm_app.py
-Wasm static server: http://127.0.0.1:8000/web_wasm/
 
 ## 継続して情報を保持するための方針（wasm_app.py 起点の画面横断）
 
@@ -105,8 +144,8 @@ Flask 版の `flask_app.py` に相当する Wasm 版の起点は、次の 4 フ�
 
 ローカル開発時は、次の順で起動すると Flask 版に近い流れを確認しやすいです。
 
-1. `python scripts/build_wasm_bundle.py`
-2. `python wasm_app.py`
+1. `.venv/bin/python scripts/build_wasm_bundle.py`（Windows では冒頭の手順を参照）
+2. `.venv/bin/python wasm_app.py`
 3. ブラウザで `http://127.0.0.1:8000/web_wasm/` を開く
 
 この構成では、`wasm_app.py` はあくまで静的ファイル配信用であり、戦闘計算そのものはブラウザ内の Pyodide 上で完結します。
